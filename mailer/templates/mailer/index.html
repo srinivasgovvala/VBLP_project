@@ -1,0 +1,330 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VBLP Personalized Bulk Email Sender</title>
+  <link rel="stylesheet" href="{% static 'mailer/css/styles.css' %}">
+</head>
+<body>
+  <div class="top-brand-strip" aria-hidden="true">
+    <span class="strip-amber"></span>
+    <span class="strip-blue"></span>
+    <span class="strip-green"></span>
+    <span class="strip-red"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-lockup">
+        <img
+          src="{% static 'mailer/img/vblp-logo.svg' %}"
+          alt="VBLP Tech Solutions"
+          class="brand-logo"
+          width="175"
+          height="67"
+        >
+        <div class="brand-copy">
+          <p class="eyebrow">Privacy-First Individual Delivery</p>
+          <h1>Personalized Bulk Email Sender</h1>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="privacy-pill" aria-label="Privacy guarantee">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Individual <code>To</code> &bull; Zero CC/BCC
+        </span>
+      </div>
+    </div>
+
+    <div class="container stepper-wrap" aria-label="Campaign workflow steps">
+      <ol class="stepper">
+        <li class="stepper-item is-active" id="stepper-1">
+          <span class="stepper-num">1</span>
+          <span class="stepper-text">
+            <strong>Upload List</strong>
+            <small>CSV, Excel, or TXT</small>
+          </span>
+        </li>
+        <li class="stepper-item" id="stepper-2">
+          <span class="stepper-num">2</span>
+          <span class="stepper-text">
+            <strong>Compose &amp; Preview</strong>
+            <small>Personalize with &#123;&#123;Name&#125;&#125;</small>
+          </span>
+        </li>
+        <li class="stepper-item" id="stepper-3">
+          <span class="stepper-num">3</span>
+          <span class="stepper-text">
+            <strong>Live Delivery</strong>
+            <small>Aggregate progress</small>
+          </span>
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Step 1: Upload Recipient File -->
+    <section class="card" aria-labelledby="upload-heading">
+      <div class="card-header">
+        <span class="step-badge">Step 1</span>
+        <div>
+          <h2 id="upload-heading">Upload Recipient File</h2>
+          <p class="card-subtitle">Validate &amp; stage recipients before sending</p>
+        </div>
+      </div>
+
+      <p class="muted">
+        Upload a file containing strictly two fields: <code>Name</code> and <code>Email</code>.
+        Uploading validates and stages recipients securely without sending any emails until you click <strong>SEND EMAILS</strong>.
+      </p>
+
+      <div class="format-pills" aria-label="Supported file formats">
+        <span class="format-pill">.csv</span>
+        <span class="format-pill">.xlsx</span>
+        <span class="format-pill">.xls</span>
+        <span class="format-pill">.txt</span>
+      </div>
+
+      <div class="upload-dropzone" id="dropzone">
+        <input
+          type="file"
+          id="recipient-file"
+          name="file"
+          accept=".csv,.xlsx,.xls,.txt"
+          class="file-input"
+          aria-describedby="file-help"
+        >
+        <div class="dropzone-label">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <span class="dropzone-title">Drop your recipient file here, or <span class="link-accent">browse</span></span>
+          <span class="dropzone-sub" id="file-help">CSV, Excel (.xlsx / .xls), or TXT &bull; Max 5 MB</span>
+        </div>
+      </div>
+
+      <div id="selected-file-row" class="selected-file-row" hidden>
+        <div class="file-meta">
+          <span class="file-dot" aria-hidden="true"></span>
+          <span id="selected-file-name" class="file-name"></span>
+        </div>
+        <button type="button" id="upload-btn" class="btn btn-secondary">Validate &amp; Load</button>
+      </div>
+
+      <details class="format-guide">
+        <summary>View accepted two-column file examples</summary>
+        <div class="format-examples">
+          <div>
+            <h3>CSV / Excel</h3>
+            <pre>Name,Email
+Srinivas,srinivas@gmail.com
+Rahul,rahul@gmail.com
+Karthik,karthik@gmail.com</pre>
+          </div>
+          <div>
+            <h3>TXT</h3>
+            <pre>Srinivas,srinivas@gmail.com
+Rahul,rahul@gmail.com
+Karthik,karthik@gmail.com</pre>
+          </div>
+        </div>
+      </details>
+
+      <div id="upload-feedback" class="alert" role="status" aria-live="polite" hidden></div>
+
+      <div id="recipient-summary" class="stats-grid" hidden aria-live="polite">
+        <div class="stat-box stat-primary">
+          <span class="stat-label">Valid Recipients</span>
+          <strong class="stat-value" id="stat-valid-count">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Detected Format</span>
+          <strong class="stat-value" id="stat-format">-</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Invalid / Skipped</span>
+          <strong class="stat-value" id="stat-invalid-count">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Duplicates / Opt-outs</span>
+          <strong class="stat-value" id="stat-skipped-count">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Email Template Editor -->
+    <section class="card" aria-labelledby="editor-heading">
+      <div class="card-header">
+        <span class="step-badge">Step 2</span>
+        <div>
+          <h2 id="editor-heading">Email Template &amp; Preview</h2>
+          <p class="card-subtitle">Personalize each email with <code>&#123;&#123;Name&#125;&#125;</code></p>
+        </div>
+      </div>
+
+      <form id="campaign-form" novalidate>
+        {% csrf_token %}
+        <div class="field-group">
+          <label for="template-preset">Select a Preset Template</label>
+          <select id="template-preset" class="input-control">
+            <option value="">-- Custom Subject &amp; Message --</option>
+            {% for tpl in preset_templates %}
+            <option value="{{ tpl.id }}">{{ tpl.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="email-subject">Email Subject</label>
+          <input
+            type="text"
+            id="email-subject"
+            name="subject"
+            class="input-control"
+            maxlength="255"
+            placeholder="e.g. Welcome to the VBLP Coding Round"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label for="email-message">Email Message</label>
+            <button type="button" id="insert-name-btn" class="btn-chip">
+              + Insert <code>&#123;&#123;Name&#125;&#125;</code>
+            </button>
+          </div>
+          <textarea
+            id="email-message"
+            name="message"
+            class="input-control textarea-control"
+            rows="6"
+            placeholder="Dear &#123;&#123;Name&#125;&#125;,&#10;&#10;Welcome to the VBLP Coding Round! We are thrilled to have you participate and look forward to seeing your problem-solving skills in action.&#10;&#10;We wish you the very best of luck!&#10;&#10;Warm regards,&#10;Team VBLP"
+            required
+          ></textarea>
+          <p class="field-hint">
+            Every occurrence of <code>&#123;&#123;Name&#125;&#125;</code> is automatically replaced with the recipient's name in <strong>bold</strong>.
+          </p>
+        </div>
+
+        <div class="preview-box" aria-live="polite">
+          <div class="preview-chrome">
+            <div class="chrome-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <p class="preview-title">Live Email Preview (Sample: Srinivas)</p>
+          </div>
+          <p class="preview-meta">
+            <strong>To:</strong> individual recipient &bull; <strong>Subject:</strong> <span id="preview-subject-text">Welcome to the VBLP Coding Round</span>
+          </p>
+          <div class="email-preview-card">
+            <div class="email-accent-bar" aria-hidden="true">
+              <span class="accent-amber"></span>
+              <span class="accent-blue"></span>
+              <span class="accent-green"></span>
+              <span class="accent-red"></span>
+            </div>
+            <div class="email-preview-logo-wrap">
+              <img
+                src="{% static 'mailer/img/vblp-logo.svg' %}"
+                alt="VBLP Tech Solutions"
+                class="email-preview-logo"
+                width="170"
+                height="65"
+              >
+            </div>
+            <div class="email-preview-content">
+              <p class="email-preview-brand-tag">VBLP TECH SOLUTIONS</p>
+              <h3 id="preview-card-subject" class="email-preview-heading">Welcome to the VBLP Coding Round</h3>
+              <div id="preview-message-text" class="preview-body"></div>
+            </div>
+            <div class="email-preview-footer">
+              <strong>VBLP Tech Solutions</strong>
+              <span>Sent exclusively to each recipient &bull; Unsubscribe link included when enabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkbox-stack">
+          <label class="checkbox-row">
+            <input type="checkbox" id="include-unsubscribe" checked>
+            <span>Include an individual one-click unsubscribe link and <code>List-Unsubscribe</code> header.</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="consent-confirmed">
+            <span>I confirm that all recipients in the uploaded file have consented to receive this email.</span>
+          </label>
+        </div>
+
+        <div class="privacy-note">
+          Every recipient receives one separate email addressed only to them. CC and BCC are never used, and recipient lists are never exposed.
+        </div>
+
+        <div id="send-feedback" class="alert" role="alert" hidden></div>
+
+        <button type="submit" id="send-emails-btn" class="btn btn-primary btn-lg" disabled>
+          SEND EMAILS
+        </button>
+      </form>
+    </section>
+
+    <!-- Step 3: Sending Progress & Aggregate Summary -->
+    <section class="card card-full" id="progress-section" aria-labelledby="progress-heading" hidden>
+      <div class="card-header">
+        <span class="step-badge">Step 3</span>
+        <div>
+          <h2 id="progress-heading">Campaign Sending Progress</h2>
+          <p class="card-subtitle">Real-time aggregate delivery metrics (individual recipient records remain private)</p>
+        </div>
+      </div>
+
+      <div class="progress-header">
+        <div>
+          <span class="status-label">Campaign Status:</span>
+          <strong id="progress-status" class="status-pill">Queued</strong>
+        </div>
+        <strong id="progress-percent-label" class="percent-text">0%</strong>
+      </div>
+
+      <progress id="campaign-progress-bar" max="100" value="0" class="progress-bar"></progress>
+
+      <div class="stats-grid progress-stats">
+        <div class="stat-box">
+          <span class="stat-label">Total Recipients</span>
+          <strong class="stat-value" id="prog-total">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Processed</span>
+          <strong class="stat-value" id="prog-processed">0</strong>
+        </div>
+        <div class="stat-box stat-success">
+          <span class="stat-label">Accepted</span>
+          <strong class="stat-value" id="prog-accepted">0</strong>
+        </div>
+        <div class="stat-box stat-danger">
+          <span class="stat-label">Failed</span>
+          <strong class="stat-value" id="prog-failed">0</strong>
+        </div>
+      </div>
+
+      <div id="campaign-summary-banner" class="alert alert-info" role="status" aria-live="polite">
+        Preparing individual email delivery...
+      </div>
+    </section>
+  </main>
+
+  <script id="preset-templates-data" type="application/json">{{ preset_templates_json|safe }}</script>
+  <script src="{% static 'mailer/js/app.js' %}"></script>
+</body>
+</html>

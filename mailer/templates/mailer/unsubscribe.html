@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsubscribe Preference — VBLP Tech Solutions</title>
+  <link rel="stylesheet" href="{% static 'mailer/css/styles.css' %}">
+</head>
+<body>
+  <div class="top-brand-strip" aria-hidden="true">
+    <span class="strip-amber"></span>
+    <span class="strip-blue"></span>
+    <span class="strip-green"></span>
+    <span class="strip-red"></span>
+  </div>
+  <main class="container unsubscribe-wrap">
+    <section class="card unsubscribe-card">
+      <div class="email-preview-logo-wrap" style="border-bottom:none; padding-top:0;">
+        <img
+          src="{% static 'mailer/img/vblp-logo.svg' %}"
+          alt="VBLP Tech Solutions"
+          class="email-preview-logo"
+          width="175"
+          height="67"
+        >
+      </div>
+      {% if success %}
+        <h1>You Have Been Unsubscribed</h1>
+        <p class="muted">
+          Your email address has been added to our suppression list and will not receive
+          future emails from this sender.
+        </p>
+      {% else %}
+        <h1>Invalid Unsubscribe Link</h1>
+        <p class="muted">
+          This unsubscribe token was not recognized or is no longer valid.
+        </p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
